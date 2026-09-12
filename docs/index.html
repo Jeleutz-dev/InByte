@@ -6,7 +6,7 @@
 
     <!-- Essential Open Graph Tags -->
     <meta property="og:title" content="InByte.date">
-    <meta property="og:description" content="Drop a link. Set the scene. Create your custom digital invite.">
+    <meta property="og:description" content="Be the standard. Raise the bar. ✨ Create your custom digital invite.">
     <meta property="og:image" content="https://inbyte.date/assets/inbyte.png">
     <meta property="og:url" content="https://inbyte.date">
     <meta property="og:type" content="website">
@@ -40,6 +40,12 @@
     <audio id="demoScreamSound">
         <source src="./assets/effects/scream.mp3" type="audio/mpeg">
     </audio>
+    <audio id="demoCrackSound">
+        <source src="./assets/effects/crack.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="demoWebSound">
+        <source src="./assets/effects/web.mp3" type="audio/mpeg">
+    </audio>
 
     <app-header></app-header>
 
@@ -49,18 +55,27 @@
     <main>
         <!-- HERO & DEMO SECTION -->
         <section class="hero scroll-fade visible">
-            <h1 class="hero-title">Drop a link. Set the scene. <span class="title-sparkle">✨</span></h1>
-            <p>Stop sending boring texts. Send an experience. Interact with a live preview below and see how one link sets the entire stage.</p>
+            <h1 class="hero-title">Be the standard. Raise the bar.<span class="title-sparkle">✨</span></h1>
+            <p>A text message gets lost in the inbox, but a digital invite becomes a core memory. Interact with the preview below to see the magic.</p>
             
-            <div class="demo-outer-container">
+            <div class="demo-outer-container doomsday-theme" id="demoContainer">
+                
                 <div class="live-preview-badge">Live Preview 🔥</div>
+                
+                <div class="demo-theme-picker">
+                    <select id="demoThemeSelect" class="custom-theme-select">
+                        <option value="doomsday">Avengers: Doomsday</option>
+                        <option value="insidious">Insidious: Out of the Further</option>
+                        <option value="spiderman">Spider-man: Brand New Day</option>
+                    </select>
+                </div>
 
                 <div class="demo-wrapper">
                     <div class="demo-card" id="demoCardBounds">
                         <h2 class="demo-title">Erika, Will you go on a movie date with me? <br><em>I bought tickets!</em></h2>
                         
                         <div class="demo-details">
-                            <strong>Movie:</strong> <span class="demo-highlight">Insidious: Out of the Further</span><br>
+                            <strong>Movie:</strong> <span class="demo-highlight" id="demoMovieText">Avengers: Doomsday</span><br>
                             <strong>Date & Time:</strong> October 31, 2026 @ 9:00 PM<br>
                             <strong>Location:</strong> SM MOA ScreenX<br>
                             
@@ -71,21 +86,28 @@
                         </div>
 
                         <div class="demo-buttons">
-                            <button class="demo-btn demo-btn-yes" id="demoYesBtn">Enter the Further</button>
-                            <button class="demo-btn demo-btn-no" id="demoNoBtn">Too scared!</button>
+                            <button class="demo-btn demo-btn-yes" id="demoYesBtn">Accept Destiny</button>
+                            <button class="demo-btn demo-btn-no" id="demoNoBtn">No</button>
                         </div>
-
                         <div class="cheeky-message" id="demoCheekyText">Guess it's a date then! You literally have no choice now. 🤷‍♂️</div>
                     </div>
 
+                    <!-- Animation Assets -->
                     <div id="demoBlackout" class="demo-blackout"></div>
                     <div id="demoFog" class="demo-fog"></div>
                     <img src="./assets/img/cute_ghost.png" id="demoJumpscareImg" class="demo-jumpscare-img" alt="Boo!">
+                    
+                    <img src="./assets/img/magic_effect.png" id="demoEffect1" class="magic-circle-shoot" alt="Effect" style="opacity:0;">
+                    <img src="./assets/img/magic_effect.png" id="demoEffect2" class="magic-circle-shoot-right" alt="Effect" style="opacity:0;">
+                    
+                    <div id="demoDoomsdayFog" class="doomsday-fog"></div>
+                    <img src="./assets/img/cracks.png" id="demoCrackImg" class="rift-image" alt="Cracks">
+                    <img src="./assets/img/rift.png" id="demoRiftImg" class="rift-image" alt="Rift">
 
                     <div class="demo-modal" id="demoModal">
                         <div class="demo-modal-content" id="demoModalContent">
-                            <div class="demo-modal-title">It's a Date!</div>
-                            <p>Best decision you've made all day! 😉💯<br>See you on Halloween! 🍿🎃</p>
+                            <div class="demo-modal-title" id="demoModalTitle">It's a Date!</div>
+                            <p>Best decision you've made all day! 😉💯<br>See you there! 🍿</p>
                         </div>
                     </div>
                 </div>
@@ -148,7 +170,7 @@
                         <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/>
                     </svg>
                     <h3>Pay & Generate</h3>
-                    <p>Complete a secure payment to save your data to our cloud database and generate your unique, unguessable link.</p>
+                    <p>For a one-time payment of <strong>₱249</strong>, we generate your unique, unguessable link and securely save your custom assets to the cloud.</p>
                 </div>
                 <!-- Step 3 -->
                 <div class="step-card scroll-fade delay-3">
@@ -220,6 +242,11 @@
             <div class="faq-item scroll-fade delay-1">
                 <button class="faq-question">What happens if they try to click "No"? <span class="faq-icon">+</span></button>
                 <div class="faq-answer"><p>The "No" button will playfully dodge their cursor, teleporting around the screen until they have no choice but to say Yes!</p></div>
+            </div>
+
+            <div class="faq-item scroll-fade delay-2">
+                <button class="faq-question">How much does a custom invite cost? <span class="faq-icon">+</span></button>
+                <div class="faq-answer"><p>It costs a flat, one-time fee of <strong>₱249</strong> per custom link. There are no subscriptions. This covers your secure cloud storage for uploaded images, lifetime access to the active link, and real-time view tracking on your dashboard.</p></div>
             </div>
         </section>
 

@@ -46,31 +46,107 @@ const demoFog = document.getElementById('demoFog');
 const demoJumpscareImg = document.getElementById('demoJumpscareImg');
 const demoScreamSound = document.getElementById('demoScreamSound');
 
+// Theme Elements
+const demoThemeSelect = document.getElementById('demoThemeSelect');
+const demoContainer = document.getElementById('demoContainer');
+const demoMovieText = document.getElementById('demoMovieText');
+const demoCrackSound = document.getElementById('demoCrackSound');
+const demoWebSound = document.getElementById('demoWebSound');
+const demoEffect1 = document.getElementById('demoEffect1');
+const demoEffect2 = document.getElementById('demoEffect2');
+const demoDoomsdayFog = document.getElementById('demoDoomsdayFog');
+const demoCrackImg = document.getElementById('demoCrackImg');
+const demoRiftImg = document.getElementById('demoRiftImg');
+
 let demoDodgeCount = 0;
 const dodges = ["Too slow!", "Catch me!", "Nope!", "Missed!", "I'm tired..."];
 let jumpscareTimers = [];
 
+// Theme Switcher Logic
+if (demoThemeSelect) {
+    demoThemeSelect.addEventListener('change', (e) => {
+        const theme = e.target.value;
+        demoContainer.className = 'demo-outer-container'; 
+        
+        if (theme === 'doomsday') {
+            demoContainer.classList.add('doomsday-theme');
+            demoMovieText.textContent = 'Avengers: Doomsday';
+            demoYesBtn.textContent = 'Accept Destiny';
+            demoNoBtn.textContent = 'No';
+        } else if (theme === 'insidious') {
+            demoContainer.classList.add('insidious-theme');
+            demoMovieText.textContent = 'Insidious: Out of the Further';
+            demoYesBtn.textContent = 'Enter the Further';
+            demoNoBtn.textContent = 'Too Scary!';
+        } else {
+            demoContainer.classList.add('spiderman-theme');
+            demoMovieText.textContent = 'Spider-man: Brand New Day';
+            demoYesBtn.textContent = 'Swing Into Action';
+            demoNoBtn.textContent = 'No';
+        }
+    });
+}
+
+// Animation Trigger
 if (demoYesBtn) {
     demoYesBtn.addEventListener('click', () => {
-        demoBlackout.style.animation = 'flickerBlack 0.8s ease-in-out forwards';
+        const theme = demoThemeSelect ? demoThemeSelect.value : 'doomsday';
         
-        jumpscareTimers.push(setTimeout(() => {
-            demoFog.style.animation = 'driftFog 2.5s ease-in-out forwards';
-        }, 400));
+        if (theme === 'insidious') {
+            demoBlackout.style.animation = 'flickerBlack 0.8s ease-in-out forwards';
+            jumpscareTimers.push(setTimeout(() => { demoFog.style.animation = 'driftFog 2.5s ease-in-out forwards'; }, 400));
+            jumpscareTimers.push(setTimeout(() => {
+                if (demoScreamSound) { demoScreamSound.currentTime = 0; demoScreamSound.play().catch(()=>{}); }
+                demoJumpscareImg.style.animation = 'snapJumpscare 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards';
+            }, 800));
+            jumpscareTimers.push(setTimeout(() => {
+                demoBlackout.style.animation = 'fadeBlackout 0.8s ease-out forwards';
+                demoModal.classList.add('active');
+                demoModalContent.style.animation = 'pullModal 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards';
+            }, 1800));
 
-        jumpscareTimers.push(setTimeout(() => {
-            if (demoScreamSound) {
-                demoScreamSound.currentTime = 0; 
-                demoScreamSound.play().catch(e => console.log("Audio block: browser policy."));
-            }
-            demoJumpscareImg.style.animation = 'snapJumpscare 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards';
-        }, 800));
-        
-        jumpscareTimers.push(setTimeout(() => {
-            demoBlackout.style.animation = 'fadeBlackout 0.8s ease-out forwards';
-            demoModal.classList.add('active');
-            demoModalContent.style.animation = 'pullModal 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards';
-        }, 1800));
+        } else if (theme === 'doomsday') {
+            if (demoCrackSound) { demoCrackSound.currentTime = 0; demoCrackSound.play().catch(()=>{}); }
+            demoEffect1.className = 'magic-circle-shoot';
+            demoEffect2.className = 'magic-circle-shoot-right';
+            demoEffect1.style.animation = 'magicPopRotate 1.5s ease-out forwards';
+            demoEffect2.style.animation = 'magicPopRotate 1.5s ease-out forwards';
+            demoDoomsdayFog.style.animation = 'doomsdayFogIn 2.5s ease-out forwards';
+            
+            jumpscareTimers.push(setTimeout(() => {
+                demoEffect1.style.animation = 'magicVanish 0.3s ease-in forwards';
+                demoEffect2.style.animation = 'magicVanish 0.3s ease-in forwards';
+                demoCrackImg.style.animation = 'snapCrack 0.15s ease-out forwards';
+                
+                jumpscareTimers.push(setTimeout(() => {
+                    demoCrackImg.style.animation = 'shatterCrack 0.2s ease-in forwards';
+                    demoRiftImg.style.animation = 'tearImageOpen 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards';
+                    jumpscareTimers.push(setTimeout(() => {
+                        demoModal.classList.add('active');
+                        demoModalContent.style.animation = 'pullModal 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards';
+                    }, 500));
+                }, 400));
+            }, 1500));
+
+        } else {
+            if (demoWebSound) { demoWebSound.currentTime = 0; demoWebSound.play().catch(()=>{}); }
+            demoEffect1.src = './assets/wallpaper/web1.png';
+            demoEffect1.className = 'web-shoot';
+            demoEffect1.style.animation = 'shootWeb 0.25s ease-out forwards';
+            
+            jumpscareTimers.push(setTimeout(() => {
+                demoEffect2.src = './assets/wallpaper/web2.png';
+                demoEffect2.className = 'web-splat';
+                demoEffect2.style.animation = 'splatIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards';
+                
+                jumpscareTimers.push(setTimeout(() => {
+                    demoEffect1.style.animation = 'pullOutWeb 0.25s ease-in forwards';
+                    demoEffect2.style.animation = 'pullOutWeb 0.25s ease-in forwards';
+                    demoModal.classList.add('active');
+                    demoModalContent.style.animation = 'pullModal 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards';
+                }, 250));
+            }, 250));
+        }
     });
 }
 
@@ -83,6 +159,11 @@ if (demoModal) {
         demoFog.style.animation = 'none';
         demoJumpscareImg.style.animation = 'none';
         demoModalContent.style.animation = 'none';
+        if(demoEffect1) demoEffect1.style.animation = 'none';
+        if(demoEffect2) demoEffect2.style.animation = 'none';
+        if(demoDoomsdayFog) demoDoomsdayFog.style.animation = 'none';
+        if(demoCrackImg) demoCrackImg.style.animation = 'none';
+        if(demoRiftImg) demoRiftImg.style.animation = 'none';
     });
 }
 

@@ -128,7 +128,8 @@ function getFormData() {
         msg: richMessage, 
         mainQ: document.getElementById('genMainQ').value,
         subQ: document.getElementById('genSubQ').value,
-        img: uploadedImageUrl
+        img: uploadedImageUrl,
+        status: 'pending'
     };
 }
 

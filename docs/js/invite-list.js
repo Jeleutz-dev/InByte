@@ -119,7 +119,7 @@ function applyFilters() {
     
     const filtered = allInvitesData.filter(invite => {
         const status = invite.status || 'active';
-        const statusMatch = status === currentFilter || (currentFilter === 'active' && status !== 'deleted');
+        const statusMatch = status === currentFilter; 
         const nameMatch = (invite.name || invite.partnerName || '').toLowerCase().includes(searchTerm);
         const movieMatch = (invite.movie || invite.movieTitle || '').toLowerCase().includes(searchTerm);
         return statusMatch && (nameMatch || movieMatch);
@@ -364,4 +364,17 @@ document.addEventListener('click', (e) => {
             menu.classList.remove('show');
         });
     }
+});
+
+customElements.whenDefined('private-header').then(() => {
+    setTimeout(() => {
+        const logoutBtn = document.getElementById('privateLogoutBtn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', () => {
+                signOut(auth).then(() => {
+                    window.location.replace('login.html'); 
+                });
+            });
+        }
+    }, 50);
 });

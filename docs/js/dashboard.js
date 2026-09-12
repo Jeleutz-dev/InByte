@@ -101,7 +101,7 @@ async function loadDashboardData(uid) {
     
     try {
         const querySnapshot = await getDocs(q);
-        let totalInvitesCount = querySnapshot.size; 
+        let totalInvitesCount = 0; 
         let activeLinksCount = 0;
         let totalViewsCount = 0;
         
@@ -110,9 +110,13 @@ async function loadDashboardData(uid) {
         if (!querySnapshot.empty) {
             querySnapshot.forEach((docSnap) => {
                 const data = docSnap.data();
-                totalViewsCount += (data.views || 0);
                 
-                if (data.status !== 'deleted') {
+                if (data.status !== 'pending') {
+                    totalInvitesCount++;
+                }
+                
+                if (data.status === 'active') {
+                    totalViewsCount += (data.views || 0);
                     invitesArray.push({ id: docSnap.id, ...data });
                     activeLinksCount++;
                 }
