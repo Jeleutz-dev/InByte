@@ -107,6 +107,11 @@ if (demoYesBtn) {
 
         } else if (theme === 'doomsday') {
             if (demoCrackSound) { demoCrackSound.currentTime = 0; demoCrackSound.play().catch(()=>{}); }
+            
+            // Explicitly reset the image sources to magic effects to override Spiderman webs
+            demoEffect1.src = './assets/img/magic_effect.png';
+            demoEffect2.src = './assets/img/magic_effect.png';
+            
             demoEffect1.className = 'magic-circle-shoot';
             demoEffect2.className = 'magic-circle-shoot-right';
             demoEffect1.style.animation = 'magicPopRotate 1.5s ease-out forwards';
