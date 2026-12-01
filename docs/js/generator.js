@@ -32,7 +32,7 @@ const quill = new Quill('#quillEditor', {
 // Cloudinary Logic
 const imageInput = document.getElementById('clientImage');
 const uploadStatus = document.getElementById('uploadStatus');
-let uploadedImageUrl = ""; 
+let uploadedImageUrl = "";
 
 if (imageInput) {
     imageInput.addEventListener('change', async (event) => {
@@ -44,8 +44,8 @@ if (imageInput) {
 
         const formData = new FormData();
         formData.append('file', file);
-        formData.append('upload_preset', 'inbyte_uploads'); 
-        const cloudName = 'jg9iv8mc'; 
+        formData.append('upload_preset', 'inbyte_uploads');
+        const cloudName = 'jg9iv8mc';
 
         try {
             const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
@@ -58,14 +58,14 @@ if (imageInput) {
             if (data.secure_url) {
                 uploadedImageUrl = data.secure_url;
                 uploadStatus.textContent = "Upload complete! ✅";
-                uploadStatus.style.color = "#00cc44"; 
+                uploadStatus.style.color = "#00cc44";
             } else {
                 throw new Error("Failed to get URL");
             }
         } catch (error) {
             console.error("Upload error:", error);
             uploadStatus.textContent = "Upload failed. Try again. ❌";
-            uploadStatus.style.color = "#ff0000"; 
+            uploadStatus.style.color = "#ff0000";
         }
     });
 }
@@ -74,7 +74,8 @@ if (imageInput) {
 onAuthStateChanged(auth, (user) => {
     if (user) {
         currentUser = user;
-        document.querySelector('.generator-container').style.visibility = 'visible';
+        const genContainer = document.querySelector('.generator-container');
+        if (genContainer) genContainer.style.visibility = 'visible';
     } else {
         window.location.replace("../pages/login.html");
     }
@@ -86,7 +87,7 @@ customElements.whenDefined('private-header').then(() => {
         if (logoutBtn) {
             logoutBtn.addEventListener('click', () => {
                 signOut(auth).then(() => {
-                    window.location.replace('../pages/login.html'); 
+                    window.location.replace('../pages/login.html');
                 });
             });
         }
@@ -95,23 +96,23 @@ customElements.whenDefined('private-header').then(() => {
 
 // Helper to bundle form data cleanly
 function getFormData() {
-    let dateVal = document.getElementById('genDate').value;
-    let timeVal = document.getElementById('genTime').value;
+    const dateVal = document.getElementById('genDate')?.value || "";
+    const timeVal = document.getElementById('genTime')?.value || "";
     let formattedDate = "";
-    
+
     if (dateVal) {
-        let [year, month, day] = dateVal.split('-');
-        let d = new Date(year, month - 1, day);
-        let datePart = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-        
+        const [year, month, day] = dateVal.split('-');
+        const d = new Date(year, month - 1, day);
+        const datePart = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
         if (timeVal) {
-            let [hours, minutes] = timeVal.split(':');
-            let ampm = hours >= 12 ? 'PM' : 'AM';
-            let h = hours % 12;
-            h = h ? h : 12; 
-            formattedDate = datePart + " @ " + h + ":" + minutes + " " + ampm;
+            const [hours, minutes] = timeVal.split(':');
+            const hourNum = parseInt(hours, 10);
+            const ampm = hourNum >= 12 ? 'PM' : 'AM';
+            const h = hourNum % 12 || 12;
+            formattedDate = `${datePart} @ ${h}:${minutes} ${ampm}`;
         } else {
-            formattedDate = datePart; 
+            formattedDate = datePart;
         }
     }
 
@@ -120,21 +121,26 @@ function getFormData() {
         richMessage = "";
     }
 
+    const dateType = document.getElementById('genDateType')?.value || "Movie date";
+    const movie = dateType === 'Movie date'
+        ? (document.getElementById('genMovie')?.value || "")
+        : "";
+
     return {
-        name: document.getElementById('genName').value,
-        movie: document.getElementById('genMovie').value,
+        name: document.getElementById('genName')?.value.trim() || "",
+        dateType,
+        movie,
         date: formattedDate,
-        loc: document.getElementById('genLoc').value,
-        msg: richMessage, 
-        mainQ: document.getElementById('genMainQ').value,
-        subQ: document.getElementById('genSubQ').value,
-        img: uploadedImageUrl,
-        status: 'pending'
+        loc: document.getElementById('genLoc')?.value.trim() || "",
+        msg: richMessage,
+        mainQ: document.getElementById('genMainQ')?.value.trim() || "",
+        subQ: document.getElementById('genSubQ')?.value.trim() || "",
+        img: uploadedImageUrl
     };
 }
 
 function displayFinalLink(inviteId, movieName) {
-    const finalUrl = `https://inbyte.date/invite/?id=${inviteId}&m=${encodeURIComponent(movieName || '')}`;
+    const finalUrl = `https://inbyte.date/invite/?id=${encodeURIComponent(inviteId)}&m=${encodeURIComponent(movieName || '')}`;
     const resultBox = document.getElementById('resultBox');
     const resultLink = document.getElementById('resultLink');
     const genBtn = document.getElementById('generateBtn');
@@ -149,6 +155,11 @@ function displayFinalLink(inviteId, movieName) {
 
 // Admin only direct link generator (bypasses PayMongo payment)
 async function adminGenerateLink() {
+    if (!currentUser) {
+        alert("Please wait for your account session to finish loading.");
+        return;
+    }
+
     const genBtn = document.getElementById('generateBtn');
     if (genBtn) {
         genBtn.disabled = true;
@@ -194,6 +205,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const dateTypeSelect = document.getElementById('genDateType');
     const themeContainer = document.getElementById('movieThemeContainer');
     const genBtn = document.getElementById('generateBtn');
+    const payBtn = document.getElementById('payBtn');
 
     if (genBtn) {
         genBtn.addEventListener('click', (e) => {
@@ -215,7 +227,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (prevBtn) prevBtn.style.display = (currentStep === 1) ? 'none' : 'block';
         if (nextBtn) nextBtn.style.display = (currentStep === totalSteps) ? 'none' : 'block';
 
-        // Step 5 handling
         if (currentStep === totalSteps) {
             const paymentSection = document.getElementById('paymentSection');
             const generateSection = document.getElementById('generateSection');
@@ -223,13 +234,11 @@ document.addEventListener("DOMContentLoaded", () => {
             const generateSubtext = document.getElementById('generateSubtext');
 
             if (currentUser && currentUser.email === 'jeleutz19@gmail.com') {
-                // Admin Bypass View
                 if (paymentSection) paymentSection.style.display = 'none';
                 if (generateSection) generateSection.style.display = 'block';
                 if (step5Title) step5Title.innerText = 'Admin Access Granted';
                 if (generateSubtext) generateSubtext.innerText = 'Payment bypassed. Ready to create.';
             } else {
-                // Regular User View
                 if (paymentSection) paymentSection.style.display = 'block';
                 if (generateSection) generateSection.style.display = 'none';
                 if (step5Title) step5Title.innerText = 'Complete Your Order';
@@ -239,7 +248,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (nextBtn) {
         nextBtn.addEventListener('click', (e) => {
-            e.preventDefault(); 
+            e.preventDefault();
             if (currentStep < totalSteps) {
                 currentStep++;
                 updateWizard();
@@ -258,22 +267,24 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (dateTypeSelect && themeContainer) {
-        dateTypeSelect.addEventListener('change', (e) => {
-            themeContainer.style.display = (e.target.value === 'Movie date') ? 'block' : 'none';
-        });
+        const syncThemeVisibility = () => {
+            themeContainer.style.display = (dateTypeSelect.value === 'Movie date') ? 'block' : 'none';
+        };
+        syncThemeVisibility();
+        dateTypeSelect.addEventListener('change', syncThemeVisibility);
     }
 
     // --- PAYMONGO CHECKOUT TRIGGER ---
-    const payBtn = document.getElementById('payBtn');
     if (payBtn) {
         payBtn.addEventListener('click', async (e) => {
             e.preventDefault();
-            
+
             if (!currentUser) {
                 alert("Please log in before proceeding.");
                 return;
             }
 
+            const originalText = payBtn.innerText;
             payBtn.innerText = "Creating Secure Checkout... ⏳";
             payBtn.disabled = true;
 
@@ -284,22 +295,27 @@ document.addEventListener("DOMContentLoaded", () => {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        inviteData: inviteData,
+                        inviteData,
                         userId: currentUser.uid
                     })
                 });
 
-                const session = await response.json();
+                const result = await response.json().catch(() => ({}));
 
-                if (session.data && session.data.attributes && session.data.attributes.checkout_url) {
-                    window.location.href = session.data.attributes.checkout_url;
+                if (!response.ok) {
+                    throw new Error(result.error || `Request failed with status ${response.status}`);
+                }
+
+                const checkoutUrl = result?.data?.attributes?.checkout_url;
+                if (checkoutUrl) {
+                    window.location.href = checkoutUrl;
                 } else {
                     throw new Error("Missing checkout_url from PayMongo response.");
                 }
             } catch (err) {
                 console.error("Payment error:", err);
                 alert("Failed to initialize payment gateway. Please try again.");
-                payBtn.innerText = "Pay to Unlock";
+                payBtn.innerText = originalText || "Pay to Unlock";
                 payBtn.disabled = false;
             }
         });
@@ -311,9 +327,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const returnInviteId = urlParams.get('invite_id');
 
     if (paymentStatus === 'success' || paymentStatus === 'cancelled') {
-        currentStep = 5; 
+        currentStep = 5;
         updateWizard();
-        
+
         const paymentSection = document.getElementById('paymentSection');
         const generateSection = document.getElementById('generateSection');
         const step5Title = document.getElementById('step5Title');
@@ -322,7 +338,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (paymentStatus === 'success') {
             if (paymentSection) paymentSection.style.display = 'none';
             if (generateSection) generateSection.style.display = 'block';
-            
+
             if (step5Title) step5Title.innerText = 'Payment Confirmed! Finalizing Link... ⏳';
             if (generateSubtext) {
                 generateSubtext.innerText = 'Waiting for PayMongo webhook verification... Please wait.';
@@ -330,7 +346,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             if (returnInviteId) {
-                // Listen to the document in real time. As soon as the webhook sets status to 'active', render the link.
                 const unsubscribe = onSnapshot(doc(db, "invites", returnInviteId), (snapshot) => {
                     if (snapshot.exists()) {
                         const data = snapshot.data();
@@ -358,6 +373,10 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             if (paymentSection) paymentSection.style.display = 'block';
             if (generateSection) generateSection.style.display = 'none';
+            if (payBtn) {
+                payBtn.disabled = false;
+                payBtn.innerText = "Pay to Unlock";
+            }
         }
     } else {
         updateWizard();
