@@ -5,28 +5,11 @@ const crypto = require("crypto");
 admin.initializeApp();
 const db = admin.firestore();
 
-const ALLOWED_ORIGINS = [
-    "https://inbyte.date",
-    "https://www.inbyte.date",
-    "http://localhost:5173",
-    "http://127.0.0.1:5500"
-];
-
-function applyCors(req, res) {
-    const origin = req.headers.origin;
-    if (origin && ALLOWED_ORIGINS.includes(origin)) {
-        res.set("Access-Control-Allow-Origin", origin);
-    } else if (!origin) {
-        res.set("Access-Control-Allow-Origin", "https://inbyte.date");
-    }
-    res.set("Vary", "Origin");
-    res.set("Access-Control-Allow-Methods", "POST, OPTIONS");
-    res.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
-}
-
 // 1. CREATE CHECKOUT & PENDING INVITE
 exports.createCheckout = functions.https.onRequest(async (req, res) => {
-    applyCors(req, res);
+    res.set("Access-Control-Allow-Origin", "https://inbyte.date");
+    res.set("Access-Control-Allow-Methods", "POST, OPTIONS");
+    res.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
 
     if (req.method === "OPTIONS") {
         return res.status(204).send("");
@@ -43,16 +26,8 @@ exports.createCheckout = functions.https.onRequest(async (req, res) => {
             return res.status(400).json({ error: "Missing required invite details." });
         }
 
-        const secretKey = process.env.PAYMONGO_SECRET_KEY;
-        if (!secretKey) {
-            console.error("Missing PAYMONGO_SECRET_KEY environment variable.");
-            return res.status(500).json({ error: "Payment server configuration error." });
-        }
-
-        // Create invite document locked in 'pending_payment'
-        const { status: _ignoredStatus, ...cleanInviteData } = inviteData;
         const docRef = await db.collection("invites").add({
-            ...cleanInviteData,
+            ...inviteData,
             userId: userId,
             status: "pending_payment",
             createdAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -60,6 +35,7 @@ exports.createCheckout = functions.https.onRequest(async (req, res) => {
             views: 0
         });
 
+        const secretKey = process.env.PAYMONGO_SECRET_KEY;
         const authHeader = "Basic " + Buffer.from(secretKey + ":").toString("base64");
 
         const payload = {
@@ -72,7 +48,7 @@ exports.createCheckout = functions.https.onRequest(async (req, res) => {
                     line_items: [
                         {
                             currency: "PHP",
-                            amount: 24900, // ₱249.00 in centavos
+                            amount: 24900,
                             name: "InByte Custom Invitation",
                             quantity: 1,
                             description: "Interactive movie date invite link"
